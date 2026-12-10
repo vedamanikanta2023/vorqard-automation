@@ -1,11 +1,11 @@
 import { expect, Locator, Page } from "@playwright/test";
-import { BillingLocators } from "../locators/BillingLocators";
+import { billingLocators } from "../locators/BillingLocators";
 
 export class BillingPage {
-  private readonly locators: BillingLocators;
+  private readonly locators;
 
   constructor(private readonly page: Page) {
-    this.locators = new BillingLocators(page);
+    this.locators = billingLocators(page);
   }
 
   async open(): Promise<void> {
@@ -13,26 +13,26 @@ export class BillingPage {
   }
 
   getMedicineSearchInput(): Locator {
-    return this.locators.medicineSearchInput();
+    return this.locators.billing_medicineSearchInput;
   }
 
   getPatientNameInput(): Locator {
-    return this.locators.patientNameInput();
+    return this.locators.billing_patientNameInput;
   }
 
   getMobileNumberInput(): Locator {
-    return this.locators.mobileNumberInput();
+    return this.locators.billing_mobileNumberInput;
   }
 
   async expectLoaded(): Promise<void> {
     await expect(this.page).toHaveURL(/\/billing$/);
-    await expect(this.locators.customerHeading()).toBeVisible();
-    await expect(this.locators.billingCartHeading()).toBeVisible();
-    await expect(this.locators.billSummaryHeading()).toBeVisible();
-    await expect(this.locators.paymentDetailsHeading()).toBeVisible();
+    await expect(this.locators.billing_customerHeading).toBeVisible();
+    await expect(this.locators.billing_cartHeading).toBeVisible();
+    await expect(this.locators.billing_summaryHeading).toBeVisible();
+    await expect(this.locators.billing_paymentDetailsHeading).toBeVisible();
     await expect(this.getPatientNameInput()).toBeVisible();
     await expect(this.getMobileNumberInput()).toBeVisible();
     await expect(this.getMedicineSearchInput()).toBeVisible();
-    await expect(this.locators.cashPaymentButton()).toBeVisible();
+    await expect(this.locators.billing_cashPaymentButton).toBeVisible();
   }
 }

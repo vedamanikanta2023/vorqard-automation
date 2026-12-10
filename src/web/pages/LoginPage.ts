@@ -1,11 +1,11 @@
 import { Locator, Page } from "@playwright/test";
-import { LoginLocators } from "../locators/LoginLocators";
+import { loginLocators } from "../locators/LoginLocators";
 
 export class LoginPage {
-  private readonly locators: LoginLocators;
+  private readonly locators;
 
   constructor(private readonly page: Page) {
-    this.locators = new LoginLocators(page);
+    this.locators = loginLocators(page);
   }
 
   async open(): Promise<void> {
@@ -13,19 +13,19 @@ export class LoginPage {
   }
 
   getEmailInput(): Locator {
-    return this.locators.emailInput();
+    return this.locators.login_emailInput;
   }
 
   getPasswordInput(): Locator {
-    return this.locators.passwordInput();
+    return this.locators.login_passwordInput;
   }
 
   getLoginButton(): Locator {
-    return this.locators.loginButton();
+    return this.locators.login_button;
   }
 
   getLoginHeading(): Locator {
-    return this.locators.loginHeading();
+    return this.locators.login_heading;
   }
 
   async signIn(email: string, password: string): Promise<void> {

@@ -1,23 +1,23 @@
 import { expect, Locator, Page } from "@playwright/test";
-import { DashboardLocators } from "../locators/DashboardLocators";
+import { dashboardLocators } from "../locators/DashboardLocators";
 
 export class DashboardPage {
-  private readonly locators: DashboardLocators;
+  private readonly locators;
 
   constructor(private readonly page: Page) {
-    this.locators = new DashboardLocators(page);
+    this.locators = dashboardLocators(page);
   }
 
   getDashboardLink(): Locator {
-    return this.locators.dashboardLink();
+    return this.locators.dashboard_sectionLink;
   }
 
   getWelcomeHeading(): Locator {
-    return this.locators.welcomeHeading();
+    return this.locators.dashboard_welcomeHeading;
   }
 
   getSalesOverviewHeading(): Locator {
-    return this.locators.salesOverviewHeading();
+    return this.locators.dashboard_salesOverviewHeading;
   }
 
   async expectLoaded(): Promise<void> {

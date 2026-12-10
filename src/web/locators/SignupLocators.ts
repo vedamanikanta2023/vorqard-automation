@@ -1,46 +1,27 @@
-import { Locator, Page } from "@playwright/test";
+import { Page } from "@playwright/test";
 
-export class SignupLocators {
-  constructor(private readonly page: Page) {}
-
-  createAccountHeading(): Locator {
-    return this.page.getByRole("heading", {
-      name: "Create Account",
-      exact: true,
-    });
-  }
-
-  organizationNameInput(): Locator {
-    return this.page.getByRole("textbox", {
-      name: "Enter hospital or organization name",
-    });
-  }
-
-  administratorNameInput(): Locator {
-    return this.page.getByRole("textbox", { name: "Administrator name" });
-  }
-
-  organizationTypeButton(): Locator {
-    return this.page.getByRole("button", { name: "Select Type", exact: true });
-  }
-
-  countrySelector(): Locator {
-    return this.page.getByRole("combobox", { name: "Country selector" });
-  }
-
-  businessEmailInput(): Locator {
-    return this.page.getByRole("textbox", { name: "admin@company.com" });
-  }
-
-  signUpButton(): Locator {
-    return this.page.getByRole("button", { name: "Sign Up", exact: true });
-  }
-
-  loginLink(): Locator {
-    return this.page.getByRole("link", { name: "Login", exact: true });
-  }
-
-  errorAlert(): Locator {
-    return this.page.getByRole("alert");
-  }
-}
+export const signupLocators = (page: Page) => ({
+  signup_createAccountHeading: page.getByRole("heading", {
+    name: "Create Account",
+    exact: true,
+  }),
+  signup_organizationNameInput: page.getByRole("textbox", {
+    name: "Enter hospital or organization name",
+  }),
+  signup_administratorNameInput: page.getByRole("textbox", {
+    name: "Administrator name",
+  }),
+  signup_organizationTypeButton: page.getByRole("button", {
+    name: "Select Type",
+    exact: true,
+  }),
+  signup_countrySelector: page.getByRole("combobox", {
+    name: "Country selector",
+  }),
+  signup_businessEmailInput: page.getByRole("textbox", {
+    name: "admin@company.com",
+  }),
+  signup_button: page.getByRole("button", { name: "Sign Up", exact: true }),
+  signup_loginLink: page.getByRole("link", { name: "Login", exact: true }),
+  signup_errorAlert: page.getByRole("alert"),
+});
