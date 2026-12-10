@@ -12,7 +12,6 @@ test("Vorqard login page displays its sign-in form", async (
     await loginPage.open();
     await expect(page).toHaveTitle(/Vorqard/i);
   });
-
   await test.step("Verify the email and password fields and login button", async () => {
     await expect(
       page.getByRole("heading", { name: "Login", exact: true }),
@@ -21,7 +20,6 @@ test("Vorqard login page displays its sign-in form", async (
     await expect(loginPage.getPasswordInput()).toBeVisible();
     await expect(loginPage.getLoginButton()).toBeVisible();
   });
-
   await test.step("Capture the login form for Allure", async () => {
     await ScreenshotUtil.takeScreenshot(page, "vorqard-login-page", testInfo);
   });
