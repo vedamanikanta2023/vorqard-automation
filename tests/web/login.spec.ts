@@ -21,7 +21,7 @@ test("Vorqard login page displays its log-in form", async (
     await expect(loginPage.getLoginButton()).toBeVisible();
     await expect(loginPage.getLoginHeading()).toBeVisible();
   });
-  await test.step("Capture the login form for Allure", async () => {
+  await test.step("Capture the login form", async () => {
     await ScreenshotUtil.takeScreenshot(page, "vorqard-login-page", testInfo);
   });
 });
