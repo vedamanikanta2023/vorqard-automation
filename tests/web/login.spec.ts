@@ -137,3 +137,45 @@ test("TC_LOGIN_026: login page remains available after refresh", async (
     testInfo,
   );
 });
+
+test("TC_LOGIN_027-029: login page remains usable on desktop, tablet, and mobile", async ({
+  page,
+}) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 375, height: 812 },
+  ]) {
+    await page.setViewportSize(viewport);
+
+    await expect(loginPage.getLogo()).toBeVisible();
+    await expect(loginPage.getLoginHeading()).toBeVisible();
+    await expect(loginPage.getEmailInput()).toBeVisible();
+    await expect(loginPage.getPasswordInput()).toBeVisible();
+    await expect(loginPage.getLoginButton()).toBeVisible();
+    await expect(loginPage.getForgotPasswordLink()).toBeVisible();
+    await expect(loginPage.getSignupLink()).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+
+    for (const locator of [
+      loginPage.getEmailInput(),
+      loginPage.getPasswordInput(),
+      loginPage.getLoginButton(),
+    ]) {
+      const bounds = await locator.boundingBox();
+      if (bounds === null) {
+        throw new Error("Responsive login control should have a bounding box.");
+      }
+
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
+    }
+  }
+});

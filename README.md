@@ -13,7 +13,9 @@ npx playwright install chromium
 
 Set `EMAIL` and `PASSWORD` in `.env` for the authenticated web tests. Optionally set `VORQARD_BASE_URL` to override the default URL.
 
-The live signup submission test is skipped by default because it creates an account. To run it intentionally, set `RUN_SIGNUP_SUBMISSION=true`, `SIGNUP_TEST_EMAIL` to a mailbox you control (Gmail plus-addressing is used to make each run unique), and `SIGNUP_TEST_CONTACT_NUMBER` to the phone number for the test account. The test generates a unique pharmacy name, administrator name, and email alias on each run; it uses the supplied contact number, verifies the app's account-verification confirmation screen and email address, and captures a screenshot. It does not open or verify delivery of the email itself.
+The Forgot Password UI, navigation, and responsive checks run with the web suite. The recovery submission check is skipped by default because it sends an email. To run it intentionally, set `RUN_FORGOT_PASSWORD_SUBMISSION=true` and `FORGOT_PASSWORD_EMAIL` to a registered mailbox you control.
+
+The live signup submission test is skipped by default because it creates an account. To run it intentionally, set `RUN_SIGNUP_SUBMISSION=true`, `SIGNUP_TEST_EMAIL` to a mailbox you control (Gmail plus-addressing is used to make each run unique), and `SIGNUP_TEST_CONTACT_NUMBER` to the phone number for the test account. The test generates a unique pharmacy name, administrator name, and email alias on each run; it uses the supplied contact number, verifies the app's account-verification confirmation screen and email address, and captures a screenshot. It does not open or verify delivery of the email itself. The duplicate-email test requires `SIGNUP_DUPLICATE_TEST_EMAIL` to be set to a registered mailbox you control. Signup API failure scenarios are intercepted by Playwright and do not submit test data to the server.
 
 ## Run
 
