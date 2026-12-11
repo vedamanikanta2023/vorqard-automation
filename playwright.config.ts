@@ -8,7 +8,7 @@ export default defineConfig({
   timeout: 60000,
   expect: { timeout: 10000 },
   fullyParallel: false,
-  workers: process.env.CI ? 2 : 1,
+  workers: 3,
   reporter: [
     ["list"],
     ["allure-playwright", { resultsDir: "allure-results", detail: true }],

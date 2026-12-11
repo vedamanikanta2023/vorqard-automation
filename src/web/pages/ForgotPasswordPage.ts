@@ -13,30 +13,30 @@ export class ForgotPasswordPage {
   }
 
   getLogo(): Locator {
-    return this.locators.logo;
+    return this.locators.pharma_forgotPassword_Image_logo;
   }
 
   getHeading(): Locator {
-    return this.locators.heading;
+    return this.locators.pharma_forgotPassword_Heading_heading;
   }
 
   getDescription(): Locator {
-    return this.locators.description;
+    return this.locators.pharma_forgotPassword_Text_description;
   }
 
   getEmailInput(): Locator {
-    return this.locators.emailInput;
+    return this.locators.pharma_forgotPassword_Input_emailInput;
   }
 
   getSendInstructionsButton(): Locator {
-    return this.locators.sendInstructionsButton;
+    return this.locators.pharma_forgotPassword_Button_sendInstructionsButton;
   }
 
   getBackToSignInLink(): Locator {
-    return this.locators.backToSignInLink;
+    return this.locators.pharma_forgotPassword_Link_backToSignInLink;
   }
 
   getRecoveryConfirmation(): Locator {
-    return this.locators.recoveryConfirmation;
+    return this.locators.pharma_forgotPassword_Text_recoveryConfirmation;
   }
 }

@@ -13,47 +13,47 @@ export class LoginPage {
   }
 
   getEmailInput(): Locator {
-    return this.locators.login_emailInput;
+    return this.locators.pharma_login_Input_emailInput;
   }
 
   getPasswordInput(): Locator {
-    return this.locators.login_passwordInput;
+    return this.locators.pharma_login_Input_passwordInput;
   }
 
   getLoginButton(): Locator {
-    return this.locators.login_button;
+    return this.locators.pharma_login_Button_submitButton;
   }
 
   getLoginHeading(): Locator {
-    return this.locators.login_heading;
+    return this.locators.pharma_login_Heading_heading;
   }
 
   getLogo(): Locator {
-    return this.locators.login_logo;
+    return this.locators.pharma_login_Image_logo;
   }
 
   getDescription(): Locator {
-    return this.locators.login_description;
+    return this.locators.pharma_login_Text_description;
   }
 
   getWelcomeHeading(): Locator {
-    return this.locators.login_welcomeHeading;
+    return this.locators.pharma_login_Heading_welcomeHeading;
   }
 
   getPasswordToggle(): Locator {
-    return this.locators.login_passwordToggle;
+    return this.locators.pharma_login_Button_passwordToggle;
   }
 
   getForgotPasswordLink(): Locator {
-    return this.locators.login_forgotPasswordLink;
+    return this.locators.pharma_login_Link_forgotPasswordLink;
   }
 
   getForgotPasswordHeading(): Locator {
-    return this.locators.login_forgotPasswordHeading;
+    return this.locators.pharma_login_Heading_forgotPasswordHeading;
   }
 
   getSignupLink(): Locator {
-    return this.locators.login_signupLink;
+    return this.locators.pharma_login_Link_signupLink;
   }
 
   async signIn(identifier: string, password: string): Promise<void> {

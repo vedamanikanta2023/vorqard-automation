@@ -22,100 +22,100 @@ export class SignupPage {
   }
 
   async submitEmptyForm(): Promise<void> {
-    await this.locators.signup_button.click();
+    await this.locators.pharma_signup_Button_submitButton.click();
   }
 
   async fillForm(data: SignupTestData): Promise<void> {
-    await this.locators.signup_organizationNameInput.fill(data.organizationName);
-    await this.locators.signup_administratorNameInput.fill(data.fullName);
-    await this.locators.signup_organizationTypeButton.click();
+    await this.locators.pharma_signup_Input_organizationNameInput.fill(data.organizationName);
+    await this.locators.pharma_signup_Input_administratorNameInput.fill(data.fullName);
+    await this.locators.pharma_signup_Button_organizationTypeButton.click();
     await this.getOrganizationTypeOption(data.organizationType).click();
-    await this.locators.signup_contactNumberInput.fill(data.contactNumber);
-    await this.locators.signup_businessEmailInput.fill(data.businessEmail);
+    await this.locators.pharma_signup_Input_contactNumberInput.fill(data.contactNumber);
+    await this.locators.pharma_signup_Input_businessEmailInput.fill(data.businessEmail);
   }
 
   async submitForm(): Promise<void> {
-    await this.locators.signup_button.click();
+    await this.locators.pharma_signup_Button_submitButton.click();
   }
 
   async expectSubmissionAccepted(email: string): Promise<void> {
-    await expect(this.locators.signup_verificationHeading).toBeVisible();
-    await expect(this.locators.signup_verificationMessage).toBeVisible();
-    await expect(this.locators.signup_verificationEmail(email)).toBeVisible();
+    await expect(this.locators.pharma_signup_Heading_verificationHeading).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_verificationMessage).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_verificationEmail(email)).toBeVisible();
   }
 
   async expectRequiredFieldErrors(): Promise<void> {
-    await expect(this.locators.signup_organizationNameRequiredError).toBeVisible();
-    await expect(this.locators.signup_administratorNameRequiredError).toBeVisible();
-    await expect(this.locators.signup_organizationTypeRequiredError).toBeVisible();
-    await expect(this.locators.signup_contactNumberRequiredError).toBeVisible();
-    await expect(this.locators.signup_businessEmailRequiredError).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_organizationNameRequiredError).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_administratorNameRequiredError).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_organizationTypeRequiredError).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_contactNumberRequiredError).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_businessEmailRequiredError).toBeVisible();
   }
 
   async expectOrganizationTypeOptions(): Promise<void> {
-    await this.locators.signup_organizationTypeButton.click();
-    await expect(this.locators.signup_hospitalOption).toBeVisible();
-    await expect(this.locators.signup_clinicOption).toBeVisible();
-    await expect(this.locators.signup_pharmacyOption).toBeVisible();
-    await expect(this.locators.signup_laboratoryOption).toBeVisible();
-    await this.locators.signup_organizationTypeButton.click();
+    await this.locators.pharma_signup_Button_organizationTypeButton.click();
+    await expect(this.locators.pharma_signup_Option_hospitalOption).toBeVisible();
+    await expect(this.locators.pharma_signup_Option_clinicOption).toBeVisible();
+    await expect(this.locators.pharma_signup_Option_pharmacyOption).toBeVisible();
+    await expect(this.locators.pharma_signup_Option_laboratoryOption).toBeVisible();
+    await this.locators.pharma_signup_Button_organizationTypeButton.click();
   }
 
   async expectLoaded(): Promise<void> {
     await expect(this.page).toHaveURL(/\/signup$/);
     await expect(this.page).toHaveTitle(/Vorqard/i);
-    await expect(this.locators.signup_logo).toBeVisible();
-    await expect(this.locators.signup_createAccountHeading).toBeVisible();
-    await expect(this.locators.signup_description).toBeVisible();
-    await expect(this.locators.signup_organizationNameInput).toBeVisible();
-    await expect(this.locators.signup_administratorNameInput).toBeVisible();
-    await expect(this.locators.signup_organizationTypeButton).toBeVisible();
-    await expect(this.locators.signup_countrySelector).toBeVisible();
-    await expect(this.locators.signup_businessEmailInput).toBeVisible();
-    await expect(this.locators.signup_button).toBeVisible();
-    await expect(this.locators.signup_loginLink).toBeVisible();
-    await expect(this.locators.signup_errorAlert).toBeHidden();
+    await expect(this.locators.pharma_signup_Image_logo).toBeVisible();
+    await expect(this.locators.pharma_signup_Heading_createAccountHeading).toBeVisible();
+    await expect(this.locators.pharma_signup_Text_description).toBeVisible();
+    await expect(this.locators.pharma_signup_Input_organizationNameInput).toBeVisible();
+    await expect(this.locators.pharma_signup_Input_administratorNameInput).toBeVisible();
+    await expect(this.locators.pharma_signup_Button_organizationTypeButton).toBeVisible();
+    await expect(this.locators.pharma_signup_Select_countrySelector).toBeVisible();
+    await expect(this.locators.pharma_signup_Input_businessEmailInput).toBeVisible();
+    await expect(this.locators.pharma_signup_Button_submitButton).toBeVisible();
+    await expect(this.locators.pharma_signup_Link_loginLink).toBeVisible();
+    await expect(this.locators.pharma_signup_Alert_errorAlert).toBeHidden();
   }
 
   getLogo(): Locator {
-    return this.locators.signup_logo;
+    return this.locators.pharma_signup_Image_logo;
   }
 
   getDescription(): Locator {
-    return this.locators.signup_description;
+    return this.locators.pharma_signup_Text_description;
   }
 
   getPromotionalHeading(): Locator {
-    return this.locators.signup_promotionalHeading;
+    return this.locators.pharma_signup_Heading_promotionalHeading;
   }
 
   getPromotionalDescription(): Locator {
-    return this.locators.signup_promotionalDescription;
+    return this.locators.pharma_signup_Text_promotionalDescription;
   }
 
   getHealthcareFeatureHeadings(): Locator[] {
     return [
-      this.locators.signup_hipaaFeature,
-      this.locators.signup_patientManagementFeature,
-      this.locators.signup_analyticsFeature,
-      this.locators.signup_availabilityFeature,
+      this.locators.pharma_signup_Heading_hipaaFeature,
+      this.locators.pharma_signup_Heading_patientManagementFeature,
+      this.locators.pharma_signup_Heading_analyticsFeature,
+      this.locators.pharma_signup_Heading_availabilityFeature,
     ];
   }
 
   getExplorePlatformLink(): Locator {
-    return this.locators.signup_explorePlatformLink;
+    return this.locators.pharma_signup_Link_explorePlatformLink;
   }
 
   getOrganizationNameInput(): Locator {
-    return this.locators.signup_organizationNameInput;
+    return this.locators.pharma_signup_Input_organizationNameInput;
   }
 
   getFullNameInput(): Locator {
-    return this.locators.signup_administratorNameInput;
+    return this.locators.pharma_signup_Input_administratorNameInput;
   }
 
   getOrganizationTypeButton(): Locator {
-    return this.locators.signup_organizationTypeTrigger;
+    return this.locators.pharma_signup_Button_organizationTypeTrigger;
   }
 
   getOrganizationTypeOption(
@@ -125,22 +125,22 @@ export class SignupPage {
   }
 
   getContactNumberInput(): Locator {
-    return this.locators.signup_contactNumberInput;
+    return this.locators.pharma_signup_Input_contactNumberInput;
   }
 
   getCountrySelector(): Locator {
-    return this.locators.signup_countrySelector;
+    return this.locators.pharma_signup_Select_countrySelector;
   }
 
   getBusinessEmailInput(): Locator {
-    return this.locators.signup_businessEmailInput;
+    return this.locators.pharma_signup_Input_businessEmailInput;
   }
 
   getSignUpButton(): Locator {
-    return this.locators.signup_button;
+    return this.locators.pharma_signup_Button_submitButton;
   }
 
   getLoginLink(): Locator {
-    return this.locators.signup_loginLink;
+    return this.locators.pharma_signup_Link_loginLink;
   }
 }

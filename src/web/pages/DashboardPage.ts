@@ -9,15 +9,15 @@ export class DashboardPage {
   }
 
   getDashboardLink(): Locator {
-    return this.locators.dashboard_sectionLink;
+    return this.locators.pharma_dashboard_Link_sectionLink;
   }
 
   getWelcomeHeading(): Locator {
-    return this.locators.dashboard_welcomeHeading;
+    return this.locators.pharma_dashboard_Heading_welcomeHeading;
   }
 
   getSalesOverviewHeading(): Locator {
-    return this.locators.dashboard_salesOverviewHeading;
+    return this.locators.pharma_dashboard_Heading_salesOverviewHeading;
   }
 
   async expectLoaded(): Promise<void> {
