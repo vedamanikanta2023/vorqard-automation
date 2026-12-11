@@ -30,6 +30,12 @@ export const billingLocators = (page: Page) => ({
   pharma_billing_Input_medicineSearchInput: page.getByRole("textbox", {
     name: "Search Medicine (Name, Batch, Barcode) (F2)...",
   }),
+  pharma_billing_Card_medicineSearchResult: (medicineName: string) =>
+    page.getByText(medicineName, { exact: true }).locator("xpath=../../../../"),
+  pharma_billing_Row_cartRows: page.locator("tbody tr"),
+  pharma_billing_Text_emptyCartMessage: page.getByText("YOUR CART IS EMPTY", {
+    exact: true,
+  }),
   pharma_billing_Button_clearCartButton: page.getByRole("button", {
     name: "Clear Cart",
     exact: true,
