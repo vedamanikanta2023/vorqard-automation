@@ -8,6 +8,10 @@ export class DashboardPage {
     this.locators = dashboardLocators(page);
   }
 
+  async open(): Promise<void> {
+    await this.page.goto("/");
+  }
+
   getDashboardLink(): Locator {
     return this.locators.pharma_dashboard_Link_sectionLink;
   }

@@ -5,7 +5,8 @@
   "scripts": {
     "test": "playwright test",
     "test:api": "playwright test --project=api",
-    "test:web": "playwright test --project=web",
+    "test:web": "playwright test --project=web --project=web-public",
+    "test:web:auth": "playwright test --project=web",
     "test:flow": "playwright test --workers=1",
     "test:list": "playwright test --list",
     "typecheck": "tsc --noEmit",

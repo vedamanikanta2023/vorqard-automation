@@ -6,7 +6,6 @@ import {
   InventoryPage,
 } from "../../src/web/pages/InventoryPage";
 import { BillingPage } from "../../src/web/pages/BillingPage";
-import { signInWithConfiguredCredentials } from "./auth";
 
 function futureDate(years = 2): string {
   const date = new Date();
@@ -38,7 +37,6 @@ function uniqueMedicineData(
 }
 
 async function openInventory(page: Page): Promise<InventoryPage> {
-  await signInWithConfiguredCredentials(page);
   const inventoryPage = new InventoryPage(page);
   await inventoryPage.open();
   await inventoryPage.expectLoaded();
