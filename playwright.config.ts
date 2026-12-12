@@ -1,6 +1,5 @@
 import { defineConfig } from "@playwright/test";
 import dotenv from "dotenv";
-import { AUTH_STATE_PATH } from "./tests/web/auth";
 
 dotenv.config();
 
@@ -48,9 +47,6 @@ export default defineConfig({
       testMatch: "web/**/*.spec.ts",
       testIgnore: ["web/auth.setup.ts", ...UNAUTHENTICATED_WEB_SPECS],
       dependencies: ["auth-setup"],
-      use: {
-        storageState: AUTH_STATE_PATH,
-      },
     },
     {
       name: "web-public",

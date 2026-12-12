@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test } from "../../src/fixtures/authFixture";
 import { DashboardPage } from "../../src/web/pages/DashboardPage";
 import { ScreenshotUtil } from "../../src/utils/ScreenshotUtil";
 

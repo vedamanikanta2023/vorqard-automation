@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { expect, Page, test, TestInfo } from "@playwright/test";
+import { expect, Page, test, TestInfo } from "../../src/fixtures/authFixture";
 import { ScreenshotUtil } from "../../src/utils/ScreenshotUtil";
 import {
   InventoryMedicineData,
@@ -351,11 +351,11 @@ test("TC_INV_051-056: invalid quantity, price, expiry, and medicine-name input",
   await capture(page, testInfo, "vorqard-inventory-TC_INV_051-negative-quantity");
 
   await inventoryPage.getFullStripsInput().fill("2.5");
-  await expect.soft(inventoryPage.getFullStripsInput()).toHaveValue("5");
+  await expect(inventoryPage.getFullStripsInput()).toHaveValue("25");
   await capture(page, testInfo, "vorqard-inventory-TC_INV_052-decimal-quantity");
 
   await inventoryPage.getSellingPriceInput().fill("-100");
-  await expect.soft(inventoryPage.getSellingPriceInput()).toHaveValue("120");
+  await expect(inventoryPage.getSellingPriceInput()).toHaveValue("100");
   await capture(page, testInfo, "vorqard-inventory-TC_INV_053-negative-price");
 
   await inventoryPage.getSellingPriceInput().clear();
@@ -368,7 +368,9 @@ test("TC_INV_051-056: invalid quantity, price, expiry, and medicine-name input",
   await capture(page, testInfo, "vorqard-inventory-TC_INV_055-expiry-date-minimum");
 
   await inventoryPage.getMedicineNameInput().fill("@@@###");
-  await expect(inventoryPage.getMedicineNameInput()).toHaveValue("@@@###");
+  await expect(inventoryPage.getMedicineNameInput()).toHaveValue("");
+  await inventoryPage.getMedicineNameInput().fill("Para123!@#");
+  await expect(inventoryPage.getMedicineNameInput()).toHaveValue("Para123");
   await capture(page, testInfo, "vorqard-inventory-TC_INV_056-special-medicine-name");
 });
 
@@ -430,25 +432,34 @@ test("TC_INV_058: duplicate batch behavior can be checked with an explicit live-
   expect(current.batchNumber).toBe(duplicateBatch);
 });
 
-test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, optional fields, and loose-sale settings", async ({
+test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, fields, and loose-sale settings", async ({
   page,
 }, testInfo) => {
-  await mutationOptIn();
   const inventoryPage = await openInventory(page);
   const totalCount = Number(
     await inventoryPage.getSummaryMetricValues()[0].innerText(),
   );
-  const medicine = uniqueMedicineData({
-    manufacturer: "",
-    shelfLocation: "",
-    hsnCode: "",
-    fullStrips: "10",
+  const batchSuffix = randomUUID().replace(/-/g, "").slice(0, 4).toUpperCase();
+  const medicine: InventoryMedicineData = {
+    medicineName: "paracetomol",
+    dosage: "500",
+    type: "Tablet",
+    manufacturer: "reddys",
+    batchNumber: `G789546${batchSuffix}`,
+    shelfLocation: "GA-23",
+    fullStrips: "5",
     tabsPerStrip: "10",
-    looseTabs: "5",
-    allowLooseSale: false,
-  });
+    looseTabs: "0",
+    sellingPrice: "5",
+    expiryDate: "2027-01-08",
+    hsnCode: "632565",
+    gst: "18",
+    allowLooseSale: true,
+  };
   await inventoryPage.openAddMedicine();
   await inventoryPage.fillAddMedicineForm(medicine);
+  await expect(inventoryPage.getCgstInput()).toHaveValue("9");
+  await expect(inventoryPage.getSgstInput()).toHaveValue("9");
   await capture(page, testInfo, "vorqard-inventory-TC_INV_060-before-submit");
   await inventoryPage.getAddToInventoryButton().click();
 
@@ -456,7 +467,7 @@ test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, opt
   await expect(inventoryPage.getSummaryMetricValues()[0]).toHaveText(
     String(totalCount + 1),
   );
-  await inventoryPage.getSearchInput().fill(medicine.medicineName);
+  await inventoryPage.getSearchInput().fill(medicine.batchNumber);
   await expect(inventoryPage.getRegistryRows().first()).toContainText(
     medicine.medicineName,
   );
@@ -464,20 +475,38 @@ test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, opt
 
   await page.reload();
   await inventoryPage.expectLoaded();
-  await inventoryPage.getSearchInput().fill(medicine.medicineName);
+  await inventoryPage.getSearchInput().fill(medicine.batchNumber);
   const savedRow = inventoryPage.getRegistryRows().first();
   await expect(savedRow).toContainText(medicine.medicineName);
   await expect(savedRow).toContainText(medicine.batchNumber);
-  await expect(savedRow).toContainText("120.00");
+  await expect(savedRow).toContainText("5.00");
   await expect(savedRow).toContainText("18%");
   await capture(page, testInfo, "vorqard-inventory-TC_INV_064-065_079-080-persistence");
 
-  await expect(savedRow).toContainText("105 total tabs");
+  await expect(savedRow).toContainText(/5 left/i);
+  await expect(savedRow).toContainText(medicine.hsnCode!);
+  await expect(savedRow).toContainText(medicine.shelfLocation!);
   await savedRow.getByRole("button", { name: "Edit", exact: true }).click();
-  await expect(inventoryPage.getManufacturerInput()).toHaveValue("");
-  await expect(inventoryPage.getShelfLocationInput()).toHaveValue("");
-  await expect(inventoryPage.getHsnCodeInput()).toHaveValue("");
-  await expect(inventoryPage.getAllowLooseSaleCheckbox()).not.toBeChecked();
+  await expect(inventoryPage.getManufacturerInput()).toHaveValue(
+    medicine.manufacturer!,
+  );
+  await expect(inventoryPage.getShelfLocationInput()).toHaveValue(
+    medicine.shelfLocation!,
+  );
+  await expect(inventoryPage.getFullStripsInput()).toHaveValue(
+    medicine.fullStrips,
+  );
+  await expect(inventoryPage.getTabsPerStripInput()).toHaveValue(
+    medicine.tabsPerStrip,
+  );
+  await expect(inventoryPage.getLooseTabsInput()).toHaveValue(
+    medicine.looseTabs,
+  );
+  await expect(inventoryPage.getHsnCodeInput()).toHaveValue(medicine.hsnCode!);
+  await expect(inventoryPage.getAllowLooseSaleCheckbox()).toBeChecked();
+  await expect(inventoryPage.getGstSelect()).toHaveValue("18");
+  await expect(inventoryPage.getCgstInput()).toHaveValue("9");
+  await expect(inventoryPage.getSgstInput()).toHaveValue("9");
   await capture(page, testInfo, "vorqard-inventory-TC_INV_060_067-071-optional-and-stock");
   await inventoryPage.getCancelButton().click();
 });

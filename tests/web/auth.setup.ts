@@ -1,10 +1,11 @@
 import { test as setup } from "@playwright/test";
 import { ensureAuthenticatedSession } from "./auth";
 
-setup("authenticate once and save session", async ({ page, browser }, testInfo) => {
+setup("authenticate once and save session", async ({ browser, page }, testInfo) => {
+  setup.setTimeout(120_000);
   await ensureAuthenticatedSession(
-    page,
     browser,
     testInfo.project.use.baseURL,
+    page,
   );
 });
