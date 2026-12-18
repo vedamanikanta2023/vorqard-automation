@@ -1,0 +1,14 @@
+{
+  "supplierNamePrefix": "Automation Supplier",
+  "taxIdPrefix": "33SB",
+  "taxIdSuffix": "H",
+  "alternatePhone": "9512634875",
+  "drugLicenseOnePrefix": "TS/MED/",
+  "drugLicenseTwoPrefix": "TG/MED/",
+  "emailPrefix": "supplier-",
+  "emailDomain": "example.com",
+  "contactName": "Automation Contact",
+  "paymentTerms": "Net 15",
+  "coverage": "INDIA_WIDE",
+  "address": "Test supplier address"
+}
