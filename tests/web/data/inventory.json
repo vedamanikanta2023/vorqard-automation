@@ -1,0 +1,15 @@
+{
+  "medicineNamePrefix": "paracetomol",
+  "dosage": "500",
+  "type": "Tablet",
+  "manufacturer": "reddys",
+  "batchNumberPrefix": "G789546",
+  "shelfLocation": "GA-23",
+  "fullStrips": "5",
+  "tabsPerStrip": "10",
+  "looseTabs": "0",
+  "sellingPrice": "5",
+  "expiryMonthsFromNow": 6,
+  "gst": "18",
+  "allowLooseSale": true
+}

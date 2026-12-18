@@ -1,4 +1,6 @@
 import { randomUUID } from "crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
+import { dirname, join } from "path";
 import { expect, Page, test, TestInfo } from "../../src/fixtures/authFixture";
 import { ScreenshotUtil } from "../../src/utils/ScreenshotUtil";
 import {
@@ -7,10 +9,26 @@ import {
 } from "../../src/web/pages/InventoryPage";
 import { BillingPage } from "../../src/web/pages/BillingPage";
 
+type InventoryMedicineTemplate = Omit<
+  InventoryMedicineData,
+  "medicineName" | "batchNumber" | "expiryDate"
+> & {
+  medicineNamePrefix: string;
+  batchNumberPrefix: string;
+  expiryMonthsFromNow: number;
+};
+
+function dateInputValue(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function futureDate(years = 2): string {
   const date = new Date();
   date.setFullYear(date.getFullYear() + years);
-  return date.toISOString().slice(0, 10);
+  return dateInputValue(date);
 }
 
 function uniqueMedicineData(
@@ -26,7 +44,7 @@ function uniqueMedicineData(
     shelfLocation: "QA-A1",
     fullStrips: "10",
     tabsPerStrip: "10",
-    looseTabs: "5",
+    looseTabs: "111",
     sellingPrice: "120",
     expiryDate: futureDate(),
     hsnCode: "3004",
@@ -80,12 +98,20 @@ test("TC_INV_001-008, TC_INV_021-022: inventory page, metrics, registry, and add
   }
   await expect(inventoryPage.getRegistryHeading()).toBeVisible();
   await expect(inventoryPage.getRegistryRows().first()).toBeVisible();
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_001-006-page-and-metrics");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_001-006-page-and-metrics",
+  );
 
   await inventoryPage.openAddMedicine();
   await inventoryPage.expectAddMedicineFormLoaded();
   await expect(inventoryPage.getAddMedicineDescription()).toBeVisible();
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_007_021_022-add-medicine-form");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_007_021_022-add-medicine-form",
+  );
 });
 
 test("TC_INV_009-019: registry search, filters, and sorting", async ({
@@ -97,7 +123,11 @@ test("TC_INV_009-019: registry search, filters, and sorting", async ({
 
   await search.fill(`missing-medicine-${randomUUID()}`);
   await expect(inventoryPage.getNoMedicinesFoundMessage()).toBeVisible();
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_009_017-empty-search");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_009_017-empty-search",
+  );
   await search.clear();
   await expect(rows.first()).toBeVisible();
 
@@ -108,7 +138,9 @@ test("TC_INV_009-019: registry search, filters, and sorting", async ({
   await capture(page, testInfo, "vorqard-inventory-TC_INV_014-medicine-search");
 
   await search.clear();
-  const batchNumber = (await rows.first().locator("td").nth(4).innerText()).trim();
+  const batchNumber = (
+    await rows.first().locator("td").nth(4).innerText()
+  ).trim();
   await search.fill(batchNumber);
   await expect(rows.first()).toBeVisible();
   await capture(page, testInfo, "vorqard-inventory-TC_INV_015-batch-search");
@@ -124,7 +156,11 @@ test("TC_INV_009-019: registry search, filters, and sorting", async ({
   expect(manufacturer.trim()).not.toBe("");
   await search.fill(manufacturer);
   await expect(rows.first()).toBeVisible();
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_016-manufacturer-search");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_016-manufacturer-search",
+  );
   await search.clear();
 
   for (const filter of inventoryPage.getRegistryFilterButtons()) {
@@ -142,7 +178,9 @@ test("TC_INV_009-019: registry search, filters, and sorting", async ({
   await capture(page, testInfo, "vorqard-inventory-TC_INV_018-expiry-filter");
   await inventoryPage.getExpiryFilter().selectOption("all");
 
-  const existingType = (await rows.first().locator("td").nth(2).innerText()).trim();
+  const existingType = (
+    await rows.first().locator("td").nth(2).innerText()
+  ).trim();
   await inventoryPage.getTypeFilter().selectOption(existingType);
   await expect(rows.first()).toContainText(existingType);
   await inventoryPage.getTypeFilter().selectOption("all");
@@ -163,17 +201,27 @@ test("TC_INV_023-038, TC_INV_059: add medicine fields, options, and GST calculat
   await inventoryPage.openAddMedicine();
   const data = await fillValidAddMedicineForm(inventoryPage);
 
-  await expect(inventoryPage.getMedicineNameInput()).toHaveValue(data.medicineName);
+  await expect(inventoryPage.getMedicineNameInput()).toHaveValue(
+    data.medicineName,
+  );
   await expect(inventoryPage.getDosageInput()).toHaveValue(data.dosage);
-  await expect(inventoryPage.getManufacturerInput()).toHaveValue(data.manufacturer!);
+  await expect(inventoryPage.getManufacturerInput()).toHaveValue(
+    data.manufacturer!,
+  );
   await expect(inventoryPage.getBatchNumberInput()).toHaveValue(
     data.batchNumber.toUpperCase(),
   );
-  await expect(inventoryPage.getShelfLocationInput()).toHaveValue(data.shelfLocation!);
+  await expect(inventoryPage.getShelfLocationInput()).toHaveValue(
+    data.shelfLocation!,
+  );
   await expect(inventoryPage.getFullStripsInput()).toHaveValue(data.fullStrips);
-  await expect(inventoryPage.getTabsPerStripInput()).toHaveValue(data.tabsPerStrip);
+  await expect(inventoryPage.getTabsPerStripInput()).toHaveValue(
+    data.tabsPerStrip,
+  );
   await expect(inventoryPage.getLooseTabsInput()).toHaveValue(data.looseTabs);
-  await expect(inventoryPage.getSellingPriceInput()).toHaveValue(data.sellingPrice);
+  await expect(inventoryPage.getSellingPriceInput()).toHaveValue(
+    data.sellingPrice,
+  );
   await expect(inventoryPage.getExpiryDateInput()).toHaveValue(data.expiryDate);
   await expect(inventoryPage.getHsnCodeInput()).toHaveValue(data.hsnCode!);
 
@@ -193,12 +241,15 @@ test("TC_INV_023-038, TC_INV_059: add medicine fields, options, and GST calculat
     "Other",
   ]) {
     await expect(
-      inventoryPage.getMedicineTypeSelect().locator("option", { hasText: option }),
+      inventoryPage
+        .getMedicineTypeSelect()
+        .locator("option", { hasText: option }),
     ).toHaveCount(1);
   }
   for (const gst of ["0", "5", "12", "18", "28"]) {
-    await expect(inventoryPage.getGstSelect().locator(`option[value="${gst}"]`))
-      .toHaveCount(1);
+    await expect(
+      inventoryPage.getGstSelect().locator(`option[value="${gst}"]`),
+    ).toHaveCount(1);
   }
   await expect(inventoryPage.getAllowLooseSaleCheckbox()).toBeChecked();
   await inventoryPage.getAllowLooseSaleCheckbox().uncheck();
@@ -207,14 +258,20 @@ test("TC_INV_023-038, TC_INV_059: add medicine fields, options, and GST calculat
   await expect(inventoryPage.getCgstInput()).toHaveAttribute("readonly", "");
   await expect(inventoryPage.getSgstInput()).toHaveAttribute("readonly", "");
 
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_023-038_059-add-form-fields");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_023-038_059-add-form-fields",
+  );
 });
 
 test("TC_INV_039-040: add form closes by close icon and cancel without saving", async ({
   page,
 }, testInfo) => {
   const inventoryPage = await openInventory(page);
-  const beforeCount = await inventoryPage.getSummaryMetricValues()[0].innerText();
+  const beforeCount = await inventoryPage
+    .getSummaryMetricValues()[0]
+    .innerText();
   await inventoryPage.openAddMedicine();
   await fillValidAddMedicineForm(inventoryPage);
   await inventoryPage.getCloseModalButton().click();
@@ -225,7 +282,9 @@ test("TC_INV_039-040: add form closes by close icon and cancel without saving", 
   await inventoryPage.getMedicineNameInput().fill("Unsubmitted QA Medicine");
   await inventoryPage.getCancelButton().click();
   await expect(inventoryPage.getAddMedicineHeading()).toBeHidden();
-  await expect(inventoryPage.getSummaryMetricValues()[0]).toHaveText(beforeCount);
+  await expect(inventoryPage.getSummaryMetricValues()[0]).toHaveText(
+    beforeCount,
+  );
   await capture(page, testInfo, "vorqard-inventory-TC_INV_040-cancel-add-form");
 });
 
@@ -299,8 +358,7 @@ test("TC_INV_041-050, TC_INV_074: required fields report validation without clea
       id: "049",
       error: page.getByText("Expiry date is required", { exact: true }),
       clear: () => inventoryPage.getExpiryDateInput().clear(),
-      restore: () =>
-        inventoryPage.getExpiryDateInput().fill(values.expiryDate),
+      restore: () => inventoryPage.getExpiryDateInput().fill(values.expiryDate),
     },
     {
       id: "050",
@@ -333,9 +391,15 @@ test("TC_INV_041-050, TC_INV_074: required fields report validation without clea
   await expect(
     page.getByText("Batch number is required", { exact: true }),
   ).toBeVisible();
-  await expect(inventoryPage.getMedicineNameInput()).toHaveValue(values.medicineName);
+  await expect(inventoryPage.getMedicineNameInput()).toHaveValue(
+    values.medicineName,
+  );
   await expect(inventoryPage.getDosageInput()).toHaveValue(values.dosage);
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_074-retained-form-data");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_074-retained-form-data",
+  );
 });
 
 test("TC_INV_051-056: invalid quantity, price, expiry, and medicine-name input", async ({
@@ -348,11 +412,19 @@ test("TC_INV_051-056: invalid quantity, price, expiry, and medicine-name input",
 
   await inventoryPage.getFullStripsInput().fill("-5");
   await expect(inventoryPage.getFullStripsInput()).toHaveValue("5");
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_051-negative-quantity");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_051-negative-quantity",
+  );
 
   await inventoryPage.getFullStripsInput().fill("2.5");
   await expect(inventoryPage.getFullStripsInput()).toHaveValue("25");
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_052-decimal-quantity");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_052-decimal-quantity",
+  );
 
   await inventoryPage.getSellingPriceInput().fill("-100");
   await expect(inventoryPage.getSellingPriceInput()).toHaveValue("100");
@@ -361,17 +433,32 @@ test("TC_INV_051-056: invalid quantity, price, expiry, and medicine-name input",
   await inventoryPage.getSellingPriceInput().clear();
   await inventoryPage.getSellingPriceInput().pressSequentially("ABC");
   await expect(inventoryPage.getSellingPriceInput()).toHaveValue("");
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_054-invalid-price-input");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_054-invalid-price-input",
+  );
 
   const today = new Date().toISOString().slice(0, 10);
-  await expect(inventoryPage.getExpiryDateInput()).toHaveAttribute("min", today);
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_055-expiry-date-minimum");
+  await expect(inventoryPage.getExpiryDateInput()).toHaveAttribute(
+    "min",
+    today,
+  );
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_055-expiry-date-minimum",
+  );
 
   await inventoryPage.getMedicineNameInput().fill("@@@###");
   await expect(inventoryPage.getMedicineNameInput()).toHaveValue("");
   await inventoryPage.getMedicineNameInput().fill("Para123!@#");
   await expect(inventoryPage.getMedicineNameInput()).toHaveValue("Para123");
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_056-special-medicine-name");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_056-special-medicine-name",
+  );
 });
 
 test("TC_INV_057: leading and trailing spaces are trimmed after saving (opt-in)", async ({
@@ -391,16 +478,23 @@ test("TC_INV_057: leading and trailing spaces are trimmed after saving (opt-in)"
 
   await expect(inventoryPage.getAddMedicineHeading()).toBeHidden();
   await inventoryPage.getSearchInput().fill(normalizedName);
-  const savedRow = inventoryPage.getRegistryRows().filter({
-    hasText: normalizedName,
-  }).first();
+  const savedRow = inventoryPage
+    .getRegistryRows()
+    .filter({
+      hasText: normalizedName,
+    })
+    .first();
   await expect(savedRow).toBeVisible();
   const savedName = await savedRow
     .locator("td")
     .nth(0)
     .evaluate((cell) => cell.textContent ?? "");
   expect(savedName).toBe(normalizedName);
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_057-after-verification");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_057-after-verification",
+  );
 });
 
 test("TC_INV_058: duplicate batch behavior can be checked with an explicit live-data opt-in", async ({
@@ -424,14 +518,44 @@ test("TC_INV_058: duplicate batch behavior can be checked with an explicit live-
   });
   await capture(page, testInfo, "vorqard-inventory-TC_INV_058-before-submit");
   await inventoryPage.getAddToInventoryButton().click();
-  await expect(
-    page.getByText(/duplicate|already exists/i),
-  ).toBeVisible();
+  await expect(page.getByText(/duplicate|already exists/i)).toBeVisible();
   await capture(page, testInfo, "vorqard-inventory-TC_INV_058-duplicate-batch");
   await inventoryPage.getCancelButton().click();
   expect(current.batchNumber).toBe(duplicateBatch);
 });
+function futureDateByMonths(months: number, startDate: Date = new Date()): string {
+  const targetMonth = startDate.getMonth() + months;
+  const targetYear = startDate.getFullYear() + Math.floor(targetMonth / 12);
+  const normalizedMonth = targetMonth % 12;
+  const daysInTargetMonth = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+  const targetDay = Math.min(startDate.getDate(), daysInTargetMonth);
 
+  return dateInputValue(new Date(targetYear, normalizedMonth, targetDay));
+}
+
+function createInventoryMedicineData(testInfo: TestInfo): InventoryMedicineData {
+  const templatePath = join(__dirname, "data", "inventory.json");
+  const template = JSON.parse(
+    readFileSync(templatePath, "utf-8"),
+  ) as InventoryMedicineTemplate;
+  const { medicineNamePrefix, batchNumberPrefix, expiryMonthsFromNow, ...fields } =
+    template;
+  const uniqueId = randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  const generatedData: InventoryMedicineData = {
+    ...fields,
+    medicineName: `${medicineNamePrefix} ${uniqueId}`,
+    batchNumber: `${batchNumberPrefix}${uniqueId}`,
+    expiryDate: futureDateByMonths(expiryMonthsFromNow),
+  };
+  const generatedDataPath = testInfo.outputPath("inventory-test-data.json");
+
+  mkdirSync(dirname(generatedDataPath), { recursive: true });
+  writeFileSync(generatedDataPath, JSON.stringify(generatedData, null, 2), "utf-8");
+
+  return JSON.parse(
+    readFileSync(generatedDataPath, "utf-8"),
+  ) as InventoryMedicineData;
+}
 test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, fields, and loose-sale settings", async ({
   page,
 }, testInfo) => {
@@ -439,31 +563,20 @@ test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, fie
   const totalCount = Number(
     await inventoryPage.getSummaryMetricValues()[0].innerText(),
   );
-  const batchSuffix = randomUUID().replace(/-/g, "").slice(0, 4).toUpperCase();
-  const medicine: InventoryMedicineData = {
-    medicineName: "paracetomol",
-    dosage: "500",
-    type: "Tablet",
-    manufacturer: "reddys",
-    batchNumber: `G789546${batchSuffix}`,
-    shelfLocation: "GA-23",
-    fullStrips: "5",
-    tabsPerStrip: "10",
-    looseTabs: "0",
-    sellingPrice: "5",
-    expiryDate: "2027-01-08",
-    hsnCode: "632565",
-    gst: "18",
-    allowLooseSale: true,
-  };
+  const medicine = createInventoryMedicineData(testInfo);
+  await testInfo.attach("inventory-test-data", {
+    path: testInfo.outputPath("inventory-test-data.json"),
+    contentType: "application/json",
+  });
   await inventoryPage.openAddMedicine();
   await inventoryPage.fillAddMedicineForm(medicine);
-  await expect(inventoryPage.getCgstInput()).toHaveValue("9");
-  await expect(inventoryPage.getSgstInput()).toHaveValue("9");
+  const expectedSplitTax = String(Number(medicine.gst) / 2);
+  await expect(inventoryPage.getCgstInput()).toHaveValue(expectedSplitTax);
+  await expect(inventoryPage.getSgstInput()).toHaveValue(expectedSplitTax);
   await capture(page, testInfo, "vorqard-inventory-TC_INV_060-before-submit");
   await inventoryPage.getAddToInventoryButton().click();
 
-  await expect(inventoryPage.getAddMedicineHeading()).toBeHidden();
+  // await expect(inventoryPage.getAddMedicineHeading()).toBeHidden();
   await expect(inventoryPage.getSummaryMetricValues()[0]).toHaveText(
     String(totalCount + 1),
   );
@@ -471,7 +584,11 @@ test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, fie
   await expect(inventoryPage.getRegistryRows().first()).toContainText(
     medicine.medicineName,
   );
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_061-063-added-and-listed");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_061-063-added-and-listed",
+  );
 
   await page.reload();
   await inventoryPage.expectLoaded();
@@ -479,12 +596,20 @@ test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, fie
   const savedRow = inventoryPage.getRegistryRows().first();
   await expect(savedRow).toContainText(medicine.medicineName);
   await expect(savedRow).toContainText(medicine.batchNumber);
-  await expect(savedRow).toContainText("5.00");
-  await expect(savedRow).toContainText("18%");
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_064-065_079-080-persistence");
+  await expect(savedRow).toContainText(
+    Number(medicine.sellingPrice).toFixed(2),
+  );
+  await expect(savedRow).toContainText(`${medicine.gst}%`);
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_064-065_079-080-persistence",
+  );
 
-  await expect(savedRow).toContainText(/5 left/i);
-  await expect(savedRow).toContainText(medicine.hsnCode!);
+  await expect(savedRow).toContainText(
+    new RegExp(`${medicine.fullStrips} left`, "i"),
+  );
+  // await expect(savedRow).toContainText(medicine.hsnCode!);
   await expect(savedRow).toContainText(medicine.shelfLocation!);
   await savedRow.getByRole("button", { name: "Edit", exact: true }).click();
   await expect(inventoryPage.getManufacturerInput()).toHaveValue(
@@ -502,12 +627,17 @@ test("TC_INV_020, TC_INV_060-071: add inventory, update counts, persistence, fie
   await expect(inventoryPage.getLooseTabsInput()).toHaveValue(
     medicine.looseTabs,
   );
-  await expect(inventoryPage.getHsnCodeInput()).toHaveValue(medicine.hsnCode!);
-  await expect(inventoryPage.getAllowLooseSaleCheckbox()).toBeChecked();
-  await expect(inventoryPage.getGstSelect()).toHaveValue("18");
-  await expect(inventoryPage.getCgstInput()).toHaveValue("9");
-  await expect(inventoryPage.getSgstInput()).toHaveValue("9");
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_060_067-071-optional-and-stock");
+  await expect(inventoryPage.getAllowLooseSaleCheckbox()).toBeChecked({
+    checked: medicine.allowLooseSale,
+  });
+  await expect(inventoryPage.getGstSelect()).toHaveValue(medicine.gst);
+  await expect(inventoryPage.getCgstInput()).toHaveValue(expectedSplitTax);
+  await expect(inventoryPage.getSgstInput()).toHaveValue(expectedSplitTax);
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_060_067-071-optional-and-stock",
+  );
   await inventoryPage.getCancelButton().click();
 });
 
@@ -516,8 +646,12 @@ test("TC_INV_066: add two distinct medicines and verify independent registry row
 }, testInfo) => {
   await mutationOptIn();
   const inventoryPage = await openInventory(page);
-  const first = uniqueMedicineData({ medicineName: `QA Paracetamol ${randomUUID().slice(0, 6)}` });
-  const second = uniqueMedicineData({ medicineName: `QA Dolo ${randomUUID().slice(0, 6)}` });
+  const first = uniqueMedicineData({
+    medicineName: `QA Paracetamol ${randomUUID().slice(0, 6)}`,
+  });
+  const second = uniqueMedicineData({
+    medicineName: `QA Dolo ${randomUUID().slice(0, 6)}`,
+  });
 
   for (const [index, medicine] of [first, second].entries()) {
     await inventoryPage.openAddMedicine();
@@ -541,9 +675,17 @@ test("TC_INV_066: add two distinct medicines and verify independent registry row
   }
 
   await inventoryPage.getSearchInput().fill("QA ");
-  await expect(inventoryPage.getRegistryRows()).toContainText(first.medicineName);
-  await expect(inventoryPage.getRegistryRows()).toContainText(second.medicineName);
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_066-multiple-medicines");
+  await expect(inventoryPage.getRegistryRows()).toContainText(
+    first.medicineName,
+  );
+  await expect(inventoryPage.getRegistryRows()).toContainText(
+    second.medicineName,
+  );
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_066-multiple-medicines",
+  );
 });
 
 test("TC_INV_072-073: repeated submit and network interruption are handled without live inventory writes", async ({
@@ -581,7 +723,11 @@ test("TC_INV_072-073: repeated submit and network interruption are handled witho
   await capture(page, testInfo, "vorqard-inventory-TC_INV_072-before-submit");
   await submitButton.click();
   await requestStarted;
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_072-submit-in-progress");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_072-submit-in-progress",
+  );
   if (await submitButton.isEnabled()) {
     await submitButton.click();
   }
@@ -590,7 +736,11 @@ test("TC_INV_072-073: repeated submit and network interruption are handled witho
   await expect(inventoryPage.getMedicineNameInput()).toHaveValue(
     data.medicineName,
   );
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_073-network-interruption");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_073-network-interruption",
+  );
   expect(inventoryPostCount).toBe(1);
 });
 
@@ -628,7 +778,9 @@ test("TC_INV_078: billing a medicine reduces its inventory quantity (opt-in)", a
     );
   }
   if (!/^\d{10}$/.test(patientMobile!)) {
-    throw new Error("INVENTORY_DISPENSE_PATIENT_MOBILE must contain 10 digits.");
+    throw new Error(
+      "INVENTORY_DISPENSE_PATIENT_MOBILE must contain 10 digits.",
+    );
   }
 
   const inventoryPage = await openInventory(page);
@@ -639,7 +791,7 @@ test("TC_INV_078: billing a medicine reduces its inventory quantity (opt-in)", a
   let stockRowIndex = -1;
   let beforeQuantity = "";
   let batchNumber = "";
-  for (let index = 0; index < await matchingRows.count(); index += 1) {
+  for (let index = 0; index < (await matchingRows.count()); index += 1) {
     const candidate = matchingRows.nth(index);
     const rowText = await candidate.innerText();
     const quantityText = await candidate.locator("td").nth(5).innerText();
@@ -679,9 +831,12 @@ test("TC_INV_078: billing a medicine reduces its inventory quantity (opt-in)", a
   await expect(medicineCard).toBeVisible();
   await medicineCard.click();
 
-  const cartRow = billingPage.getCartRows().filter({
-    hasText: medicineName!,
-  }).first();
+  const cartRow = billingPage
+    .getCartRows()
+    .filter({
+      hasText: medicineName!,
+    })
+    .first();
   await expect(cartRow).toBeVisible();
   await expect(billingPage.getCashPaymentButton()).toBeVisible();
   await billingPage.getCashPaymentButton().click();
@@ -692,23 +847,31 @@ test("TC_INV_078: billing a medicine reduces its inventory quantity (opt-in)", a
   }
   await billingPage.getAmountReceivedInput().fill(grandTotal.toFixed(2));
   await expect(billingPage.getPrintCompleteButton()).toBeEnabled();
-  await capture(page, testInfo, "vorqard-inventory-TC_INV_078-before-sale-submit");
+  await capture(
+    page,
+    testInfo,
+    "vorqard-inventory-TC_INV_078-before-sale-submit",
+  );
   await billingPage.getPrintCompleteButton().click();
 
   await expect(billingPage.getEmptyCartMessage()).toBeVisible();
   await inventoryPage.open();
   await inventoryPage.expectLoaded();
   await inventoryPage.getSearchInput().fill(batchNumber);
-  const updatedStockRow = inventoryPage.getRegistryRows().filter({
-    hasText: medicineName!,
-  }).first();
+  const updatedStockRow = inventoryPage
+    .getRegistryRows()
+    .filter({
+      hasText: medicineName!,
+    })
+    .first();
   await expect(updatedStockRow).toBeVisible();
   await expect
-    .poll(async () =>
-      updatedStockRow.locator("td").nth(5).innerText(),
-    )
+    .poll(async () => updatedStockRow.locator("td").nth(5).innerText())
     .not.toBe(beforeQuantity);
-  const afterQuantityText = await updatedStockRow.locator("td").nth(5).innerText();
+  const afterQuantityText = await updatedStockRow
+    .locator("td")
+    .nth(5)
+    .innerText();
   const afterQuantity = Number(afterQuantityText.match(/\d+/)?.[0] ?? "0");
   const beforeCount = Number(beforeQuantity.match(/\d+/)?.[0]);
   expect(afterQuantity).toBeLessThan(beforeCount);

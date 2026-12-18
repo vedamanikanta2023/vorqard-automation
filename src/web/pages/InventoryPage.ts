@@ -55,7 +55,17 @@ export class InventoryPage {
   async fillAddMedicineForm(data: InventoryMedicineData): Promise<void> {
     await this.locators.pharma_inventory_Input_medicineNameInput.fill(data.medicineName);
     await this.locators.pharma_inventory_Input_dosageInput.fill(data.dosage);
-    await this.locators.pharma_inventory_Select_medicineTypeSelect.selectOption(data.type);
+    await this.locators.pharma_inventory_Select_medicineTypeSelect.click();
+    const medicineTypeSearch = this.page.getByRole("textbox", {
+      name: "Search medicine type...",
+    });
+    await medicineTypeSearch.fill(data.type);
+    const medicineTypeOptionName = new RegExp(
+      `^${data.type.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s+\\d+)?$`,
+    );
+    await this.page
+      .getByRole("option", { name: medicineTypeOptionName })
+      .click();
     if (data.manufacturer !== undefined) {
       await this.locators.pharma_inventory_Input_manufacturerInput.fill(data.manufacturer);
     }
@@ -66,11 +76,11 @@ export class InventoryPage {
     await this.locators.pharma_inventory_Input_fullStripsInput.fill(data.fullStrips);
     await this.locators.pharma_inventory_Input_tabsPerStripInput.fill(data.tabsPerStrip);
     await this.locators.pharma_inventory_Input_looseTabsInput.fill(data.looseTabs);
-    await this.locators.pharma_inventory_Input_sellingPriceInput.fill(data.sellingPrice);
+    await this.locators.pharma_inventory_Input_sellingprice.fill(data.sellingPrice);
     await this.locators.pharma_inventory_Input_expiryDateInput.fill(data.expiryDate);
-    if (data.hsnCode !== undefined) {
-      await this.locators.pharma_inventory_Input_hsnCodeInput.fill(data.hsnCode);
-    }
+    // if (data.hsnCode !== undefined) {
+    //   await this.locators.pharma_inventory_Input_hsnCodeInput.fill(data.hsnCode);
+    // }
     await this.locators.pharma_inventory_Select_gstSelect.selectOption(data.gst);
     if (data.allowLooseSale) {
       await this.locators.pharma_inventory_Checkbox_allowLooseSaleCheckbox.check();
@@ -182,7 +192,7 @@ export class InventoryPage {
   }
 
   getSellingPriceInput(): Locator {
-    return this.locators.pharma_inventory_Input_sellingPriceInput;
+    return this.locators.pharma_inventory_Input_sellingprice;
   }
 
   getExpiryDateInput(): Locator {

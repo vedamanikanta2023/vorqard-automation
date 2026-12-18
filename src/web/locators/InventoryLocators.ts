@@ -70,16 +70,20 @@ export const inventoryLocators = (page: Page) => {
       { exact: true },
     ),
     pharma_inventory_Form_addMedicineForm: addMedicineForm,
-    pharma_inventory_Input_medicineNameInput: page.getByPlaceholder(
-      "e.g. Paracetamol",
-    ),
+    pharma_inventory_Input_medicineNameInput:
+      page.getByPlaceholder("e.g. Paracetamol"),
     pharma_inventory_Input_dosageInput: page.getByPlaceholder("e.g. 500mg"),
-    pharma_inventory_Select_medicineTypeSelect: addMedicineForm
-      .locator("select")
-      .nth(0),
+    pharma_inventory_Select_medicineTypeSelect: addMedicineForm.getByRole(
+      "button",
+      {
+        name: "Select Type",
+        exact: true,
+      },
+    ),
     pharma_inventory_Input_manufacturerInput: page.getByPlaceholder("GSK"),
     pharma_inventory_Input_batchNumberInput: page.getByPlaceholder("BATCH123"),
-    pharma_inventory_Input_shelfLocationInput: page.getByPlaceholder("Shelf A-12"),
+    pharma_inventory_Input_shelfLocationInput:
+      page.getByPlaceholder("Shelf A-12"),
     pharma_inventory_Input_fullStripsInput: addMedicineForm
       .locator('input[type="number"]')
       .nth(0),
@@ -89,20 +93,19 @@ export const inventoryLocators = (page: Page) => {
     pharma_inventory_Input_looseTabsInput: addMedicineForm
       .locator('input[type="number"]')
       .nth(2),
-    pharma_inventory_Input_sellingPriceInput: addMedicineForm
-      .locator('input[type="number"]')
-      .nth(3),
-    pharma_inventory_Input_expiryDateInput: addMedicineForm.locator(
-      'input[type="date"]',
+    pharma_inventory_Input_sellingprice: addMedicineForm.locator(
+      'xpath=.//label[contains(normalize-space(.), "Selling Price (₹) /")]/following-sibling::input',
     ),
+    pharma_inventory_Input_expiryDateInput:
+      addMedicineForm.locator('input[type="date"]'),
     pharma_inventory_Input_hsnCodeInput: page.getByPlaceholder("e.g. 3004"),
     pharma_inventory_Select_gstSelect: addMedicineForm.locator("select").nth(1),
-    pharma_inventory_Input_cgstInput: addMedicineForm
-      .locator('input[type="number"]')
-      .nth(4),
-    pharma_inventory_Input_sgstInput: addMedicineForm
-      .locator('input[type="number"]')
-      .nth(5),
+    pharma_inventory_Input_cgstInput: addMedicineForm.locator(
+      'xpath=.//label[normalize-space(.)="CGST (%)"]/following-sibling::input',
+    ),
+    pharma_inventory_Input_sgstInput: addMedicineForm.locator(
+      'xpath=.//label[normalize-space(.)="SGST (%)"]/following-sibling::input',
+    ),
     pharma_inventory_Checkbox_allowLooseSaleCheckbox: page.getByLabel(
       /Allow Loose Tablet Sale/,
     ),
